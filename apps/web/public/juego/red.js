@@ -1,6 +1,7 @@
 // Rodar con otros: sala en vivo (presencia de la página) y retos que viajan en un código de texto.
 import * as THREE from 'three';
 import { Bici, BIKE0, COL0, PER0, marcaDe } from './modelos.js';
+import { abreCanal } from './canal.js';
 const N = (v, a, b, d = 0) => { v = +v; return Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : d; }, ang = a => Math.atan2(Math.sin(a), Math.cos(a));
 export const FRASES = ['¡Arre!', '¡Espérenme!', '¡Por acá!', '¡Buena rodada!', '¡Aguas!', '¡Otra vuelta!'];
 // texto de otras personas: corto, sin controles ni caracteres invisibles
@@ -29,18 +30,19 @@ export class Otro {
   }
   fuera() { tira(this.et); tira(this.gl); this.esc.remove(this.b.g); this.b.cu.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); }
 }
-// ---- sala en vivo
+// ---- sala en vivo: en el sitio va por Supabase (canal.js); dentro de claude.ai, por el canal de la página
+export const PROPIO = !window.claude?.use;
 export class Sala {
   constructor(esc, m) { this.esc = esc; this.m = m; this.estado = 'nada'; this.cod = ''; this.O = new Map(); this.yo = {}; this.te = 0; this.sq = 0; this.al = null; }
   // consigue el canal; responde true solo si de verdad hay con quién hablar
   async abre() {
-    if (this.r) return true; if (this.estado === 'no') return false; this.estado = 'conectando';
-    try { this.r = await Promise.race([window.claude?.use?.('room') ?? null, new Promise(q => setTimeout(() => q(null), 12000))]); } catch { this.r = null; } if (!this.r) { this.estado = 'no'; return false; }
-    const ok = await new Promise(q => { const f = setTimeout(() => q(this.r.connected()), 9000); try { this.r.onConnection(c => { this.con = c; if (c) { clearTimeout(f); q(true); } this.al?.(); }, () => { clearTimeout(f); this.muere(); q(false); }); } catch { clearTimeout(f); q(false); } }); if (!ok) { this.r = null; this.estado = 'no'; return false; } this.estado = 'lista'; return true;
+    if (this.r && (!PROPIO || this.r.connected())) return true; if (this.estado === 'no') return false; this.estado = 'conectando';
+    try { this.r = await Promise.race([PROPIO ? this.r || abreCanal() : window.claude.use('room'), new Promise(q => setTimeout(() => q(null), 12000))]); } catch { this.r = null; } if (!this.r) { this.estado = 'no'; return false; }
+    const ok = await new Promise(q => { const f = setTimeout(() => q(this.r.connected()), 9000); try { this.r.onConnection(c => { this.con = c; if (c) { clearTimeout(f); q(true); } this.al?.(); }, () => { clearTimeout(f); this.muere(); q(false); }); } catch { clearTimeout(f); q(false); } }); if (!ok) { this.r?.cierra?.(); this.r = null; this.estado = PROPIO ? 'nada' : 'no'; return false; } this.estado = 'lista'; return true;
   }
   muere() { this.estado = 'no'; this.r = null; this.s = null; this.cod = ''; this.vacia(); this.al?.(); }
   async entra(cod, yo) {
-    if (!await this.abre()) return 'no'; await this.sal(); try { this.s = await this.r.join('fx-' + cod); } catch (e) { return e?.code === 'limit_reached' ? 'lleno' : 'no'; }
+    if (!await this.abre()) return 'no'; await this.sal(); try { this.s = await this.r.join('fx-' + cod); } catch (e) { if (PROPIO) this.estado = 'nada'; return e?.code === 'limit_reached' ? 'lleno' : 'no'; }
     this.cod = cod; this.estado = 'dentro'; this.yo = yo; this.un = this.s.onPeers(() => this.al?.(), () => { this.cod = ''; this.s = null; this.vacia(); this.estado = 'lista'; this.al?.('fin'); }); try { this.ul = this.r.onPeers?.(() => this.al?.(), () => 0); } catch { this.ul = null; } this.pon({ n: yo.n, c: yo.c, q: Date.now() }); return 'si';
   }
   async sal() { const s = this.s; this.un?.(); this.un = null; this.ul?.(); this.ul = null; try { this.r?.presence?.({ s: null, p: null, n: null, c: null, e: null, q: null })?.catch?.(() => 0); } catch { /* sin canal común */ } this.s = null; this.cod = ''; this.vacia(); if (this.estado === 'dentro') this.estado = 'lista'; try { await s?.leave(); } catch { /* ya estaba fuera */ } }
@@ -57,7 +59,7 @@ export class Sala {
     for (const [id, o] of this.O) if (!viv.has(id)) { o.a?.fuera(); this.O.delete(id); }
     const ver = new Set(cerca.map(g => g.id)); for (const [id, o] of this.O) {
       if (!ver.has(id)) { if (o.a) { o.a.fuera(); o.a = null; } continue; } const cj = o.g.d.c; if (!o.a || o.cj !== cj || o.a.nom !== o.nom) { o.a?.fuera(); o.cj = cj; o.a = new Otro(this.esc, this.m, o.nom, sanaCfg(cj)); }
-      const a = o.g.a, v = N(a[4], 0, 24), yw = N(a[3], -7, 7), ed = Math.min(.6, Math.max(0, (now - o.g.en) / 1000)); o.a.b.g.visible = true; o.a.lleva({ x: o.x + Math.sin(yw) * v * ed, z: o.z + Math.cos(yw) * v * ed, y: N(a[2], 0, 6000, J.y) + .5, yaw: yw, v, sk: a[5] === 1, in: a[6], de: a[7] === 1, wh: N(a[8], 0, 1.2), pie: a[9] === 1, be: N(a[10], -1, 1) }, dt); }
+      const a = o.g.a, v = N(a[4], 0, 24), yw = N(a[3], -7, 7), ed = Math.min(1, Math.max(0, (now - o.g.en) / 1000)); o.a.b.g.visible = true; o.a.lleva({ x: o.x + Math.sin(yw) * v * ed, z: o.z + Math.cos(yw) * v * ed, y: N(a[2], 0, 6000, J.y) + .5, yaw: yw, v, sk: a[5] === 1, in: a[6], de: a[7] === 1, wh: N(a[8], 0, 1.2), pie: a[9] === 1, be: N(a[10], -1, 1) }, dt); }
   }
 }
 // ---- retos en un código: salida, meta, tiempo, trayecto por segundo y la bici de quien lo hizo
