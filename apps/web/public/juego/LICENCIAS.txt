@@ -1,0 +1,9 @@
+Mapa: (c) colaboradores de OpenStreetMap, licencia ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/).
+Los archivos m/*.json, mapa.json, idx.json y lugares.json son una base derivada y conservan esa licencia. Procesados por el proyecto Rila (https://github.com/IzignaMx/rila); alturas de puentes calculadas para este juego.
+Relieve: Terrain Tiles en AWS (SRTM y otras fuentes).
+earcut (c) 2016 Mapbox, licencia ISC. three.js, licencia MIT.
+
+Fachadas: 437 edificios se modelaron a mano mirando fotos con licencia abierta de Wikimedia Commons, ubicadas con Wikidata (CC0). El juego no incluye ninguna de esas fotos.
+Fotografías consultadas, entre otras, de: ProtoplasmaKid, Thelmadatter, JavierDo, Luisalvaz, AlejandroLinaresGarcia, Keizers, GAED, Gunnar Wolf, Octavio Alonso Maya, Hectorchavez17, Correogsk, Juan Carlos Fonseca Mata, Diego Delso, Jorge Luis Esquivel Zubiri, Carlos Adampol Galindo, Haakon S. Krohn, Another Believer, Mike Peel, Enrique López-Tamayo Biosca, Felipe Alfonso Castillo Vázquez, EmilioMV11, Marqturo, LDAB, Fidiasvh, Wiper México, Lsalgador82, Juan Francisco Contreras Fernández, Carlos Valenzuela, Secretaría de Cultura Ciudad de México, Gobierno de la Ciudad de México. Licencias CC BY, CC BY-SA, CC0 y dominio público.
+
+Piezas de bici: nombres, modelos y medidas tomados de las fichas públicas de njs-export.com en diciembre de 2026. Modeladas desde cero para este juego, sin fotos ni logotipos. Las marcas son de sus dueños y no patrocinan ni participan en el juego.
