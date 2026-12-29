@@ -1,6 +1,6 @@
 // Canal de la sala en vivo sobre Supabase Realtime (solo Broadcast: no guarda nada ni toca tablas).
-// La llave es la publicable del sitio, hecha para estar en el navegador. Nunca poner aquí una llave secreta.
-const URL_ = 'wss://edelwrzijrnydxrnqhff.supabase.co/realtime/v1/websocket', LLAVE = 'sb_publishable_12NAo4HzoAMCaCXPFqgx-Q_0H8_XpIW';
+// Proyecto propio del juego, aparte del sitio. La llave es la publicable, hecha para estar en el navegador. Nunca poner aquí una llave secreta.
+const URL_ = 'wss://sdiumlanbewmxexkmfjo.supabase.co/realtime/v1/websocket', LLAVE = 'sb_publishable_7aJ7H-D5YIB_bdKejnvORA_OEYoqINd';
 export const TOPE = 8; // jugadores por sala
 const LATE = 25000, SENAL = 10000, OLVIDO = 70000, GRANDE = 6000;
 // cada mensaje cuenta una vez por quien lo manda y una por cada quien lo recibe: con más gente se manda más espaciado
